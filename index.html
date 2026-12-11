@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>陌源</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             overflow: hidden;
             background: #fcf3ed;
+            display: flex;
         }
         /* ---------- 密码弹窗 ---------- */
         .password-modal-wrap {
@@ -82,8 +82,12 @@
             z-index: 10;
         }
         .sidebar.collapsed {
-            width: 56px;
-            min-width: 56px;
+            width: 64px;
+            min-width: 64px;
+        }
+        .sidebar.collapsed .avatar-box{
+            padding: 12px 0 14px;
+            margin-bottom: 10px;
         }
         .avatar-box {
             text-align: center;
@@ -95,6 +99,17 @@
         .sidebar.collapsed .avatar-img {
             width: 38px;
             height: 38px;
+            border-width: 2px;
+        }
+        .sidebar.collapsed .avatar-box.no-avatar::before{
+            width: 38px;
+            height: 38px;
+            font-size: 13px;
+            letter-spacing: 0;
+            border-width: 2px;
+        }
+        .sidebar.collapsed .toggle-btn{
+            display: none;
         }
         .avatar-img {
             width: 80px;
@@ -113,10 +128,27 @@
             text-shadow: 0 1px 6px rgba(120,60,120,0.2);
             letter-spacing: 0.5px;
         }
+        /* 头像加载失败时的占位 */
+        .avatar-box.no-avatar::before{
+            content:"AZM";
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:80px;height:80px;
+            margin:0 auto;
+            border-radius:50%;
+            background:linear-gradient(145deg, rgba(255,255,255,0.5), rgba(255,255,255,0.18));
+            border:3px solid rgba(255,255,255,0.5);
+            color:#fff;
+            font-size:22px;
+            letter-spacing:1px;
+            text-shadow:0 1px 6px rgba(120,60,120,0.2);
+        }
         .toggle-btn {
             position: absolute;
             right: 0;
             top: 18px;
+            z-index: 12;
             width: 18px;
             height: 46px;
             background: rgba(255,215,235,0.35);
@@ -136,6 +168,38 @@
         .toggle-btn:hover {
             background: rgba(255,200,230,0.5);
         }
+        /* 折叠后的展开把手：贴在侧栏右缘，层级高于其它浮层 */
+        .expand-fab{
+            display: none;
+            position: fixed;
+            left: 64px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 68px;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.9);
+            color: #9a6693;
+            border: 1px solid #f0dcec;
+            border-left: none;
+            border-radius: 0 16px 16px 0;
+            box-shadow: 3px 0 16px rgba(150,100,140,0.16);
+            cursor: pointer;
+            z-index: 1600;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        }
+        .expand-fab:hover{
+            background: #fff;
+            color: #b068a8;
+            box-shadow: 5px 0 22px rgba(150,100,140,0.24);
+        }
+        body.nav-collapsed .expand-fab{ display: flex; }
+        .toggle-btn svg{ transition: transform 0.3s ease; }
+        .sidebar.collapsed .toggle-btn svg{ transform: rotate(180deg); }
+        .sidebar a::before {
+            display: none;
+        }
         .sidebar a {
             display: block;
             color: #fff;
@@ -150,8 +214,45 @@
             text-shadow: 0 1px 4px rgba(120,60,100,0.15);
         }
         .sidebar.collapsed a {
-            padding: 14px 16px;
+            padding: 0;
+            height: 46px;
             font-size: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-left-width: 0;
+            position: relative;
+        }
+        .sidebar.collapsed a::before {
+            content: attr(data-abbr);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0;
+            color: #fff;
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.14);
+            text-shadow: 0 1px 4px rgba(120,60,100,0.18);
+            transition: 0.2s;
+        }
+        .sidebar.collapsed a:hover,
+        .sidebar.collapsed a.active {
+            background: transparent;
+            border-left-color: transparent;
+        }
+        .sidebar.collapsed a:hover::before {
+            background: rgba(255,255,255,0.3);
+        }
+        .sidebar.collapsed a.active::before {
+            background: #ffffff;
+            color: #b068a8;
+            border-color: #ffffff;
+            box-shadow: 0 4px 14px rgba(120,50,110,0.18);
         }
         .sidebar a:hover {
             background: rgba(255,255,255,0.2);
@@ -483,8 +584,9 @@
             user-select:none;
         }
         .preview-inner{
-            max-width:92%;
+            max-width:min(92%, 620px);
             max-height:92vh;
+            overflow-y:auto;
         }
         .preview-inner img{
             max-width:100%;
@@ -496,6 +598,59 @@
             max-height:90vh;
             border-radius:12px;
         }
+        /* 放大页图文详情（桌面与手机同一套内容） */
+        .pv-body{
+            width:100%;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+        }
+        .pv-body img{
+            max-width:100%;
+            max-height:min(62vh, 580px);
+            border-radius:12px;
+            display:block;
+        }
+        .pv-title{
+            color:#fff;
+            font-size:16px;
+            font-weight:600;
+            margin-top:14px;
+            text-align:center;
+            line-height:1.55;
+        }
+        .pv-desc{
+            color:rgba(255,255,255,0.9);
+            font-size:14px;
+            line-height:1.85;
+            margin-top:12px;
+            width:100%;
+            background:rgba(255,255,255,0.08);
+            border:1px solid rgba(255,255,255,0.12);
+            padding:14px 16px;
+            border-radius:14px;
+        }
+        .pv-actions{
+            display:flex;
+            gap:12px;
+            width:100%;
+            margin-top:14px;
+        }
+        .pv-btn{
+            flex:1;
+            text-align:center;
+            padding:12px 8px;
+            border-radius:12px;
+            font-size:14px;
+            text-decoration:none;
+            color:#fff;
+            background:rgba(255,255,255,0.14);
+            border:1px solid rgba(255,255,255,0.22);
+            transition:background 0.2s;
+        }
+        .pv-btn:hover{ background:rgba(255,255,255,0.24); color:#fff; }
+        .pv-btn.pri{ background:#c893bf; border-color:#c893bf; }
+        .pv-btn.pri:hover{ background:#b882af; }
         .block-page h2 {
             font-size:42px;
             font-weight: 700;
@@ -596,7 +751,29 @@
             height: 100%;
             position:relative;
             overflow:hidden;
+            cursor: zoom-in;
         }
+        /* 右上角“可放大”小圆标（桌面悬停显示，手机常显） */
+        .card-img-box::after{
+            content:"⤢";
+            position:absolute;
+            top:10px; right:10px;
+            width:30px;height:30px;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:rgba(40,20,40,0.32);
+            border:1px solid rgba(255,255,255,0.3);
+            color:#fff;
+            font-size:14px;
+            z-index:5;
+            pointer-events:none;
+            backdrop-filter:blur(3px);
+            opacity:0;
+            transition:opacity 0.25s ease;
+        }
+        .card-item:hover .card-img-box::after{ opacity:1; }
         .card-bg {
             position: absolute;
             inset: 0;
@@ -682,6 +859,11 @@
             height:20px;
             display:block;
         }
+        .purchase-icon{
+            width:20px;
+            height:20px;
+            display:block;
+        }
         .card-desc-text{
             padding:12px;
             font-size:14px;
@@ -694,6 +876,7 @@
             word-break: break-word;
         }
         .drag-box {
+            touch-action: none;
             width: 250px;
             background: rgba(255, 245, 250, 0.92);
             backdrop-filter: blur(8px);
@@ -740,9 +923,337 @@
             line-height: 1.7;
             color: #2d1b2e;
         }
+        /* 放大页打开时隐藏右下角提示框 */
+        .preview-modal.show ~ .drag-box{ display:none; }
+
+        /* 放大弹窗里的标题说明 */
+        .preview-cap{
+            color:#fff;
+            font-size:14px;
+            text-align:center;
+            margin-top:10px;
+            line-height:1.6;
+            letter-spacing:0.5px;
+            opacity:0.92;
+        }
+
+        /* ================= 移动端元素（桌面隐藏） ================= */
+        .mobile-topbar{ display:none; }
+        .sidebar-overlay{ display:none; }
+
+        /* ================= 平板（769px - 1100px） ================= */
+        @media (min-width:769px) and (max-width:1100px){
+            .card-wrap{ grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); }
+            .card-item{ width:100%; height:auto; aspect-ratio: 280 / 360; }
+            .block-page, .catalog-page, .tutorial-page{ padding:36px 28px; }
+        }
+
+        /* ================= 手机端 ================= */
+        @media (max-width: 768px){
+            html{ -webkit-text-size-adjust:100%; }
+            body{
+                overflow:hidden;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .expand-fab{ display: none !important; }
+
+            /* ---- 顶部栏 ---- */
+            .mobile-topbar{
+                display:flex;
+                position:fixed;
+                top:0; left:0; right:0;
+                z-index:1200;
+                align-items:center;
+                gap:10px;
+                height:calc(52px + env(safe-area-inset-top));
+                padding:env(safe-area-inset-top) 14px 0;
+                background:linear-gradient(120deg,#f7d6e0,#e9c8e6,#d9b8e8);
+                box-shadow:0 2px 14px rgba(170,110,160,0.22);
+            }
+            .mtb-menu{
+                width:36px;height:36px;
+                flex-shrink:0;
+                display:flex;align-items:center;justify-content:center;
+                border-radius:11px;
+                background:rgba(255,255,255,0.32);
+                border:1px solid rgba(255,255,255,0.45);
+                color:#fff;font-size:17px;line-height:1;
+                cursor:pointer;
+            }
+            .mtb-menu:active{ background:rgba(255,255,255,0.5); }
+            .mtb-title{
+                color:#fff;font-size:16px;font-weight:600;
+                letter-spacing:2px;
+                text-shadow:0 1px 6px rgba(120,60,120,0.2);
+            }
+            .mtb-sub{
+                margin-left:auto;
+                font-size:11px;
+                color:rgba(255,255,255,0.9);
+                letter-spacing:0.5px;
+            }
+
+            /* ---- 侧边导航改成抽屉 ---- */
+            .sidebar{
+                position:fixed;
+                top:0;left:0;
+                height:100vh;
+                height:100dvh;
+                width:68vw;
+                max-width:258px;
+                min-width:0;
+                padding-top:calc(14px + env(safe-area-inset-top));
+                transform:translateX(-102%);
+                transition:transform 0.32s cubic-bezier(.4,0,.2,1);
+                z-index:1400;
+                border-radius:0 20px 20px 0;
+                box-shadow:10px 0 34px rgba(120,60,120,0.28);
+            }
+            .sidebar.mobile-open{ transform:translateX(0); }
+            .sidebar.collapsed{ width:68vw; max-width:258px; min-width:0; }
+            .sidebar.collapsed .avatar-name{ display:block; }
+            .sidebar.collapsed .avatar-img{ width:56px;height:56px; }
+            .sidebar.collapsed a{ padding:13px 20px; font-size:14.5px; height:auto; display:block; border-left-width:3px; }
+            .sidebar.collapsed a::before{ display:none; }
+            .sidebar a{ font-size:14.5px; padding:13px 20px; }
+            .sidebar .avatar-img{ width:56px;height:56px; }
+            .sidebar .avatar-name{ font-size:14.5px; }
+            .avatar-box{ padding:6px 10px 16px; margin-bottom:8px; }
+            /* 抽屉左上角头像 + 右上角明确的关闭键 */
+            .toggle-btn{
+                display:flex;
+                top:calc(12px + env(safe-area-inset-top));
+                right:10px;
+                margin-top:0;
+                width:34px;
+                height:34px;
+                border-radius:11px;
+                background:rgba(255,255,255,0.72);
+                border:1px solid rgba(255,255,255,0.9);
+                box-shadow:0 2px 10px rgba(140,80,130,0.16);
+                backdrop-filter:blur(4px);
+            }
+            .toggle-btn svg{ display:none; }
+            .toggle-btn::after{
+                content:"✕";
+                font-size:15px;
+                line-height:1;
+                color:#9a5f92;
+                font-weight:600;
+            }
+            .sidebar.collapsed .toggle-btn{ display:flex; }
+            .sidebar-overlay{
+                position:fixed;
+                inset:0;
+                z-index:1300;
+                background:rgba(35,15,35,0.45);
+            }
+            .sidebar-overlay.show{ display:block; }
+
+            /* ---- 内容区 ---- */
+            .page-container{
+                width:100%;
+                height:100vh;
+                height:100dvh;
+                padding-top:calc(52px + env(safe-area-inset-top));
+                -webkit-overflow-scrolling:touch;
+                overscroll-behavior: contain;
+            }
+            .page{ min-height:100%; }
+            .home-page, .catalog-page, .block-page, .tutorial-page{
+                padding:18px 14px calc(28px + env(safe-area-inset-bottom));
+                min-height:100%;
+            }
+
+            /* ---- 主页 ---- */
+            .home-inner-wrap{ min-height:0; }
+            .home-inner-center{ padding:6px 0 22px; }
+            .home-page h1{ font-size:26px; margin-bottom:14px; }
+            .home-page .home-desc-text{ font-size:14px; line-height:1.9; margin:8px 0 22px; text-align:left; }
+            .home-contact-box{ max-width:none; width:100%; padding:14px 16px; }
+            .home-contact-title{ font-size:14px; margin-bottom:10px; }
+            .contact-item{ font-size:14px; padding:7px 0; }
+            .update-log-wrap{ max-height:none; padding:16px; border-radius:16px; }
+            .update-log-title{ font-size:17px; margin-bottom:12px; padding-left:10px; border-left-width:4px; }
+            .update-log-list{ max-height:260px; padding-right:4px; }
+            .update-log-list li{ font-size:13px; line-height:1.75; padding-left:22px; margin-bottom:10px; }
+            .update-log-list li::before{ font-size:14px; }
+
+            /* ---- 目录页 ---- */
+            .catalog-page h2, .block-page h2{
+                font-size:21px;
+                padding-left:12px;
+                border-left-width:4px;
+                margin-bottom:14px;
+            }
+            .catalog-search-input{
+                font-size:14px;
+                padding:10px 14px;
+                border-radius:13px;
+                margin-bottom:18px;
+            }
+            .catalog-group-block{ margin-bottom:20px; }
+            .catalog-group-title{
+                font-size:17px;
+                margin-bottom:10px;
+                padding-left:10px;
+                border-left-width:4px;
+            }
+            .catalog-item-block{ padding:12px 14px; border-radius:14px; margin-bottom:9px; }
+            .catalog-title-link{ font-size:15px; }
+            .catalog-item-desc{ font-size:13px; line-height:1.8; }
+            .block-sub-title{
+                font-size:16px;
+                margin:22px 0 12px;
+                padding-left:9px;
+                border-left-width:3px;
+            }
+
+            /* ---- 教程页 ---- */
+            .tutorial-content h2{ font-size:23px; line-height:1.4; }
+            .tutorial-desc{ font-size:14px; line-height:1.85; margin-bottom:20px; }
+            .tutorial-sub-title{ font-size:17px; margin:26px 0 10px; padding-left:9px; border-left-width:3px; }
+            .tutorial-text{ font-size:14px; line-height:1.85; }
+            .tutorial-module{ margin-bottom:24px; }
+            .media-toggle-btn{ font-size:14px; padding:9px 16px; border-radius:11px; }
+            .tutorial-click-img, .tutorial-click-video-wrap{ border-radius:14px; }
+
+            /* ---- 图框：手机端细长条、一屏可见多个，点开看完整 ---- */
+            .card-wrap{
+                grid-template-columns: 1fr;
+                gap:12px;
+                margin-top:12px;
+            }
+            .card-item{
+                width:100%;
+                height:clamp(150px, 45vw, 204px);
+                border-radius:18px;
+            }
+            .card-item:hover{ transform:none; }
+            .card-item:hover .card-bg{ transform:scale(1.02); }
+            .card-item:hover .card-mask{ background:rgba(40,20,40,0.25); }
+            .card-bg{ transform:scale(1.001); }
+            .card-text-link{ padding:0 14px; }
+            .card-text-link a{
+                font-size:14px;
+                line-height:1.45;
+                padding:7px 14px;
+                max-width:100%;
+                text-align:center;
+                background:rgba(40,20,40,0.36);
+                display:-webkit-box;
+                -webkit-line-clamp:3;
+                -webkit-box-orient:vertical;
+                overflow:hidden;
+            }
+            .card-bottom-link-wrap{ bottom:10px; right:10px; }
+            .card-bottom-link{ font-size:11px; padding:5px 8px; }
+            .bilibili-icon{ width:16px;height:16px; }
+            .purchase-icon{ width:16px;height:16px; }
+            /* 右上角“可放大”小圆标：手机端常显 */
+            .card-img-box::after{ opacity:1; top:9px; right:9px; width:26px; height:26px; font-size:12px; }
+            /* 手机端不再占位的侧边详情：详情并入放大页 */
+            .card-side-panel{ display:none; }
+            .sheet-actions{ display:none; }
+
+            /* ---- 放大弹窗 ---- */
+            .preview-modal{ padding:0; }
+            .preview-close{
+                top:calc(10px + env(safe-area-inset-top));
+                right:16px;
+                font-size:34px;
+                width:44px;height:44px;
+                display:flex;align-items:center;justify-content:center;
+                z-index:2;
+            }
+            .preview-inner{
+                max-width:100%;
+                width:100%;
+                max-height:100dvh;
+                padding:calc(58px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+                overflow-y:auto;
+                -webkit-overflow-scrolling:touch;
+            }
+            /* 放大页里的图文详情 */
+            .pv-body{ width:100%; display:flex; flex-direction:column; align-items:center; }
+            .pv-body img{
+                max-width:100%;
+                max-height:52dvh;
+                border-radius:12px;
+                display:block;
+            }
+            .pv-title{
+                color:#fff;
+                font-size:15px;
+                font-weight:600;
+                margin-top:12px;
+                text-align:center;
+                line-height:1.55;
+            }
+            .pv-desc{
+                color:rgba(255,255,255,0.9);
+                font-size:13px;
+                line-height:1.8;
+                margin-top:12px;
+                width:100%;
+                background:rgba(255,255,255,0.08);
+                border:1px solid rgba(255,255,255,0.12);
+                padding:12px 14px;
+                border-radius:14px;
+            }
+            .pv-actions{ display:flex; gap:10px; width:100%; margin-top:14px; }
+            .pv-btn{
+                flex:1;
+                text-align:center;
+                padding:12px 6px;
+                border-radius:12px;
+                font-size:14px;
+                text-decoration:none;
+                color:#fff;
+                background:rgba(255,255,255,0.14);
+                border:1px solid rgba(255,255,255,0.22);
+            }
+            .pv-btn.pri{ background:#c893bf; border-color:#c893bf; }
+            .preview-inner img, .preview-inner video{
+                max-height:82dvh;
+                border-radius:10px;
+            }
+
+            /* ---- 右下角提示框：恢复显示，改紧凑版 ---- */
+            .drag-box{
+                width:198px;
+                max-width:calc(100% - 20px);
+                left:10px;
+                right:auto;
+                bottom:calc(10px + env(safe-area-inset-bottom));
+                border-radius:14px;
+                box-shadow:0 6px 22px rgba(140,80,130,0.18);
+            }
+            .drag-box-header{ font-size:11.5px; padding:6px 10px; border-radius:14px 14px 0 0; }
+            .drag-box-content{ font-size:11.5px; padding:9px 10px; line-height:1.65; }
+            .close-x{ font-size:17px; padding:2px 6px; line-height:1; }
+
+            /* ---- 密码弹窗 ---- */
+            .password-modal-box{ width:calc(100% - 48px); max-width:340px; padding:22px; border-radius:20px; }
+        }
+
+        @media (max-width: 380px){
+            .home-page h1{ font-size:23px; }
+        }
     </style>
 </head>
 <body class="flex">
+    <!-- 手机端顶部栏 -->
+    <div class="mobile-topbar" id="mobileTopbar">
+        <div class="mtb-menu" id="mtbMenu">☰</div>
+        <div class="mtb-title">陌源</div>
+        <div class="mtb-sub" id="mtbSub">主页</div>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="expand-fab" id="expandFab" title="展开左侧导航">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 6 15 12 9 18"></polyline></svg>
+    </div>
     <div class="password-modal-wrap" id="pwModal">
         <div class="password-modal-box">
             <h4>🔒访问加密版块，请输入密码</h4>
@@ -762,17 +1273,17 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 6 9 12 15 18"></polyline></svg>
         </div>
         <div class="avatar-box">
-            <img class="avatar-img" src="图片/头像.jpg" alt="头像">
+            <img class="avatar-img" src="图片/头像.jpg" alt="头像" onerror="this.onerror=null;this.style.display='none';this.parentNode.classList.add('no-avatar');">
             <div class="avatar-name">AZM</div>
         </div>
-        <a data-target="home" class="active">主页</a>
-        <a data-target="catalog">目录</a>
-        <a data-target="tutorial">教程</a>
-        <a data-target="block1">版块1 · 系列</a>
-        <a data-target="block2">版块2 · 散汇</a>
-        <a data-target="block3">版块3 · 私享</a>
-        <a data-target="block4">版块4 · 其他</a>
-        <a data-target="block5">🔒加密版块5</a>
+        <a data-target="home" class="active" data-abbr="主" title="主页">主页</a>
+        <a data-target="catalog" data-abbr="目" title="目录">目录</a>
+        <a data-target="tutorial" data-abbr="教" title="教程">教程</a>
+        <a data-target="block1" data-abbr="1" title="版块1 · 系列">版块1 · 系列</a>
+        <a data-target="block2" data-abbr="2" title="版块2 · 散汇">版块2 · 散汇</a>
+        <a data-target="block3" data-abbr="3" title="版块3 · 私享">版块3 · 私享</a>
+        <a data-target="block4" data-abbr="4" title="版块4 · 其他">版块4 · 其他</a>
+        <a data-target="block5" data-abbr="🔒" title="加密版块5">🔒加密版块5</a>
     </div>
     <div class="page-container">
         <div id="home" class="page show home-page">
@@ -801,6 +1312,7 @@
                 <div class="update-log-wrap">
                     <div class="update-log-title">📅更新日记</div>
                     <ul class="update-log-list">
+                        <li>2026-12-12：优化网站，手机端适配，点击背景图片可放大。</li>
                         <li>2026-12-11：版块3私享增加：ROOM（翻到之前23年录的，男性向游戏管理员偷窥女性房客）</li>
                         <li>2026-12-08：板块2散汇增加：24時、君のハートは盗まれる～怪盗ジェイド～</li>
                         <li>2026-11-27：板块1系列增加：Live x Evil 熱砂のプロメテウス，把Live x Evil 灼熱のエデマ从板块2也移过来了</li>
@@ -856,9 +1368,8 @@
                 </div>
                 <div class="catalog-item-block">
                     <div class="catalog-title-link" data-goto="block2">版块2 · 散汇：无系列的作品</div>
-                    <p class="catalog-item-desc">24時、君のハートは盗まれる～怪盗ジェイド～<br>SIONIC LOVE(灵能之恋)<br>神无之鸟<br>ラシエルの箱庭<br>奇迹笔记本只今增量中!！<br>STEAL!<br>Bewitching Sinners/罪城奇旅</p>修業旅行～古都迷走地図<br>绝对服从命令
-                <br>玉响<br>灰色のアルカディア（灰色的理想乡）<br>卒業旅行(bl线)<br>ディストピアの王（反乌托邦之王）<br>コイビト遊戯（恋人游戏）<br>
-            </div>
+                    <p class="catalog-item-desc">24時、君のハートは盗まれる～怪盗ジェイド～<br>SIONIC LOVE(灵能之恋)<br>神无之鸟<br>ラシエルの箱庭<br>奇迹笔记本只今增量中!！<br>STEAL!<br>Bewitching Sinners/罪城奇旅<br>修業旅行～古都迷走地図<br>绝对服从命令<br>玉响<br>灰色のアルカディア（灰色的理想乡）<br>卒業旅行(bl线)<br>ディストピアの王（反乌托邦之王）<br>コイビト遊戯（恋人游戏）</p>
+                </div>
                 <div class="catalog-item-block">
                     <div class="catalog-title-link" data-goto="block3">版块3 · 私享：上不了b站的作品（完整视频）</div>
                     <p class="catalog-item-desc">ROOM<br>団地夫～あなたのダンナ、寝盗ります～<br>不良君的触摸强○发射<br>AM2_00 ～貓與月夜的鞦韆架～<br>ホストですが異世界で純情神官を開発します<br>BLRPG 薔薇の監獄<br>彼女を寝取ったヤリチン男を雌堕ちさせるまで<br>なでなでサーヴァント<br>Heatwave Sam's Stay<br>ちゅきちゅきエロリーマン/LOVE LOVE SEXY SALARYMAN<br>ガチムチでドスケベな家庭教師のお兄さんと過ごす夏<br>Coming-Out-On-Top<br>Dead Dating/死亡约会
@@ -965,7 +1476,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/lucky%20dog1.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts1.tc.mm.bing.net/th/id/OIP-C.bQ9CMJHo8EsR3IT9ESlMeQHaFj?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/8tbK5O1Y?code=1910" target="_blank">Lucky Dog1</a>
@@ -1003,7 +1514,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/luckydog%E4%B8%BA%E4%BA%86Gian%E6%AF%81%E7%81%AD%E4%B8%96%E7%95%8C%EF%BC%88%E5%8F%91%E5%B0%84%E8%87%AA%E5%B7%B1%E6%8B%AF%E6%95%91gian%EF%BC%89.png?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts3.tc.mm.bing.net/th/id/OIP-C.2SWYr3tWQZAyGCA_hYMxVAHaFj?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/GUbK7srm?code=1910" target="_blank">为了Gian毁灭世界</a>
@@ -1041,7 +1552,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/luckydog%20RAKIDO%20mania.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts4.tc.mm.bing.net/th/id/OIP-C.M7L5-Mx6WYVm16pgy0ebeAHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/RSbK8vce?code=1910" target="_blank">ラッキードッグ1<br>RAKIDO mania</a>
@@ -1060,7 +1571,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/lucky%20dog1+bedegg.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts1.tc.mm.bing.net/th/id/OIP-C.emx_GkXKPyDBZ_Yd_JMIBAHaHB?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/7j7rQpta?code=1910" target="_blank">ラッキードッグ1<br>+badegg”</a>
@@ -1079,7 +1590,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/luckydog-MR.GIANCARLO%20%E2%80%9CTHE%20BOSS.png?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts1.tc.mm.bing.net/th/id/OIP-C.QTNO7Cqa4jxkl0dF5i2DKQHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/pN7rV0De?code=1910" target="_blank">MR.GIANCARLO<br>“THE BOSS”</a>
@@ -1238,7 +1749,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/paradise.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts2.tc.mm.bing.net/th/id/OIP-C.-owukhe_M3NRk5IRHZkj_QHaEP?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/AAw4KPNU?code=1510" target="_blank">Paradise</a>
@@ -1257,7 +1768,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/paradise%E7%BB%93.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://i.17173cdn.com/2fhnvk/YWxqaGBf/cms3/bgAmlgbtpmsyvoi.jpg')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/rIbKL5Jz?code=1910" target="_blank">Paradise-结-</a>
@@ -1276,7 +1787,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/paradise%E6%9E%81.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts4.tc.mm.bing.net/th/id/OIP-C.0knIp-0NPqO_2eKqjI6EqAAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/NIbKL8t3?code=1910" target="_blank">Paradise-極-</a>
@@ -1451,7 +1962,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/%E5%AD%A6%E5%9B%AD%E5%A4%A9%E5%A0%822.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://p2.bahamut.com.tw/B/ACG/c/11/0000076711.JPG')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a>学园天堂2</a>
@@ -1547,7 +2058,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://storage.moegirl.tw/moegirl/commons/1/1e/Uuultrac_artwork_1.jpg')"></div>
+                        <div class="card-bg" style="background-image:url('https://cdn.cloudflare.steamstatic.com/steam/apps/1909800/hero_capsule.jpg?t=1644903732')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/WP7RpJsG?code=1910" target="_blank">UuultraC</a>
@@ -1622,7 +2133,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/cage-open.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts3.tc.mm.bing.net/th/id/OIP-C.h19lNS98cywfTd_LMEQg3gAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/E87K4Ra4?code=1910" target="_blank">CAGE-OPEN- </a>
@@ -1632,7 +2143,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="card-item" data-text="">
+                <div class="card-item" data-text="CAGE-CLOSE-">
                     <div class="card-side-panel">
                         <div class="card-quick-btn">详情</div>
                         <div class="card-side-content">
@@ -1640,7 +2151,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/cage-close.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts3.tc.mm.bing.net/th/id/OIP-C.h19lNS98cywfTd_LMEQg3gAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/Av7KeWI0?code=1910" target="_blank">CAGE-CLOSE-</a>
@@ -1700,7 +2211,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://c-ssl.dtstatic.com/uploads/item/201505/02/20150502100307_FfTh3.thumb.400_0.jpeg')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts1.tc.mm.bing.net/th/id/OIP-C.vdFoQjYmhSHp9Eqw5mrEjgHaFj?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/3JbKLr6h?code=1910" target="_blank">鬼畜眼镜 </a>
@@ -1837,7 +2348,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/%E3%83%A9%E3%82%B7%E3%82%A8%E3%83%AB%E3%81%AE%E7%AE%B1%E5%BA%AD3.webp?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts4.tc.mm.bing.net/th/id/OIP-C.BjMG9TZHGwOqsa95AF0NlwHaFK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/5l7XLQan?code=1910" target="_blank">ラシエルの箱庭</a>
@@ -1891,7 +2402,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://thelastdb.games/images/2024-03/bewitching-sinners.jpg')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts1.tc.mm.bing.net/th/id/OIP-C.HCb36o8qlh9cPToV3K05uQAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/DycA6ebs?code=1910" target="_blank">Bewitching Sinners<br>/罪城奇旅</a>
@@ -1909,7 +2420,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://img.dlsite.jp/modpub/images2/work/professional/VJ006000/VJ005940_img_main.webp')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts4.tc.mm.bing.net/th/id/OIP-C.gCbS_TG3b3TQW2911HbmsAHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/n7cAyE4h?code=1910" target="_blank">修業旅行～古都迷走地図</a>
@@ -1963,7 +2474,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://img.dlsite.jp/modpub/images2/work/professional/VJ01002000/VJ01001360_img_main.webp')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts4.tc.mm.bing.net/th/id/OIP-C.RLx9YYloc41CrSp3AZe5UQHaEU?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/OYcA96Ue?code=1910" target="_blank">灰色のアルカディア</a>
@@ -2088,7 +2599,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/AM200%EF%BD%9E%E7%8C%AB%E4%B8%8E%E6%9C%88%E5%A4%9C%E7%9A%84%E7%A7%8B%E5%8D%83%E6%9E%B6%EF%BD%9E.jpg?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts1.tc.mm.bing.net/th/id/R-C.4840fc782becf533d4ccbe04d39aa8ee?rik=qOVWchdjA30RSQ&riu=http%3a%2f%2fwww.will-game.com%2famanatto%2fimg%2fmain01.jpg&ehk=DPZeGz%2bZKUe8OfS54ZSIHHqYcCVWcmCq%2fCv80YQM%2bv4%3d&risl=&pid=ImgRaw&r=0')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a href="https://share.feijipan.com/s/Er7s7rB5?code=1910" target="_blank">AM2_00 ～<br>貓與月夜的鞦韆架～</a>
@@ -2265,7 +2776,7 @@
                         </div>
                     </div>
                     <div class="card-img-box">
-                        <div class="card-bg" style="background-image:url('https://github.com/AZMcom/AZM/blob/main/%E5%9B%BE%E7%89%87/WPS%E6%8B%BC%E5%9B%BE1.png?raw=true')"></div>
+                        <div class="card-bg" style="background-image:url('https://ts4.tc.mm.bing.net/th/id/OIP-C.ViqG311A3mOV-hkC4ftTmwAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')"></div>
                         <div class="card-mask"></div>
                         <div class="card-text-link">
                             <a >Blooming Panic</a>
@@ -2466,7 +2977,7 @@
                             <a href="https://www.baidu.com" target="_blank">内部文件链接</a>
                         </div>
                         <div class="card-bottom-link-wrap">
-                            <a class="card-bottom-link" href="https://www.baidu.com" target="_blank">b站视频</a>
+                            <a class="card-bottom-link purchase-link" href="https://www.baidu.com" target="_blank" title="购入地址">购入地址</a>
                         </div>
                         
                     </div>
@@ -2490,7 +3001,7 @@
 (function(){
     const sidebar = document.getElementById('sidebar');
     const toggleBtn = document.getElementById('toggleBtn');
-    const PASSWORD = "4321";
+    const PASSWORD = "1569";
     let block5Unlocked = false;
     let pendingTargetId = null;
     const pwModal = document.getElementById('pwModal');
@@ -2523,7 +3034,15 @@
         pages.forEach(p=>p.classList.remove('show'));
         navLinks.forEach(a=>a.classList.remove('active'));
         document.getElementById(pageId).classList.add('show');
-        document.querySelector(`a[data-target="${pageId}"]`).classList.add('active');
+        const activeLink = document.querySelector(`a[data-target="${pageId}"]`);
+        if(activeLink) activeLink.classList.add('active');
+
+        //手机端：切页后回到顶部、收起抽屉
+        const pc = document.querySelector('.page-container');
+        if(pc) pc.scrollTop = 0;
+        closeDrawer();
+        const mtbSub = document.getElementById('mtbSub');
+        if(mtbSub && activeLink) mtbSub.textContent = activeLink.textContent.replace('🔒','').trim();
     }
 
     //侧边导航点击
@@ -2573,9 +3092,54 @@
     }
 
     //侧边栏收缩展开
+    const expandFab = document.getElementById('expandFab');
+    function syncNavState(){
+        document.body.classList.toggle('nav-collapsed', sidebar.classList.contains('collapsed'));
+        if(expandFab) expandFab.title = '展开左侧导航';
+    }
     toggleBtn.addEventListener('click',()=>{
+        if(isMobile()){
+            closeDrawer();
+            return;
+        }
         sidebar.classList.toggle('collapsed');
+        syncNavState();
     })
+    if(expandFab){
+        expandFab.addEventListener('click', function(){
+            sidebar.classList.remove('collapsed');
+            syncNavState();
+        });
+    }
+
+    /* ---------- 手机端抽屉导航 ---------- */
+    const mobileTopbar = document.getElementById('mobileTopbar');
+    const mtbMenu = document.getElementById('mtbMenu');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    function isMobile(){
+        return window.matchMedia('(max-width: 768px)').matches;
+    }
+    function openDrawer(){
+        sidebar.classList.add('mobile-open');
+        sidebarOverlay.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeDrawer(){
+        sidebar.classList.remove('mobile-open');
+        sidebarOverlay.classList.remove('show');
+    }
+    mtbMenu.addEventListener('click', openDrawer);
+    sidebarOverlay.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e=>{
+        if(e.key === 'Escape') closeDrawer();
+    });
+    //手机端提示文案
+    if(isMobile()){
+        const tipBox = document.querySelector('.drag-box-content');
+        if(tipBox){
+            tipBox.innerHTML = '点左上角 ☰ 打开导航<br>点图框图片可放大查看<br>解压码在教程页面';
+        }
+    }
 
     //教程页所有媒体切换按钮（通用）
     document.querySelectorAll('.media-toggle-btn').forEach(btn => {
@@ -2618,8 +3182,50 @@
 
     //卡片侧边详情面板
     document.querySelectorAll('.card-quick-btn').forEach(btn=>{
-        btn.addEventListener('click',function(){
-            this.closest('.card-side-panel').classList.toggle('open');
+        btn.addEventListener('click',function(e){
+            e.stopPropagation();
+            const panel = this.closest('.card-side-panel');
+            const willOpen = !panel.classList.contains('open');
+            //手机端同时只展开一个详情
+            if(isMobile()){
+                document.querySelectorAll('.card-side-panel.open').forEach(p=>{
+                    if(p !== panel) p.classList.remove('open');
+                });
+            }
+            panel.classList.toggle('open', willOpen);
+        })
+    })
+
+    //点图框图片放大查看（手机端连带详情与操作按钮）
+    document.querySelectorAll('.card-item').forEach(card=>{
+        const imgBox = card.querySelector('.card-img-box');
+        if(!imgBox) return;
+        imgBox.addEventListener('click', function(e){
+            //点到链接时不触发放大
+            if(e.target.closest('a')) return;
+            const img = imgBox.querySelector('.card-bg img');
+            if(!img || !img.getAttribute('src')) return;
+            const title = card.dataset.text || card.querySelector('.card-text-link a')?.textContent || '';
+            const descEl = card.querySelector('.card-desc-text');
+            const mainLink = card.querySelector('.card-text-link a');
+            const biliLink = card.querySelector('.card-bottom-link');
+            const mainHref = mainLink ? mainLink.getAttribute('href') : null;
+            const biliHref = biliLink ? biliLink.getAttribute('href') : null;
+            const isPurchaseCard = !!card.closest('#block5');
+            const secondLabel = isPurchaseCard ? '购入地址' : 'b站视频';
+
+            let html = `<div class="pv-body"><img src="${img.getAttribute('src')}" alt="">`;
+            if(title) html += `<div class="pv-title">${title}</div>`;
+            if(descEl && descEl.textContent.trim()) html += `<div class="pv-desc">${descEl.innerHTML}</div>`;
+            if(mainHref || biliHref){
+                html += `<div class="pv-actions">`;
+                if(mainHref) html += `<a class="pv-btn pri" href="${mainHref}" target="_blank" rel="noopener">打开网盘</a>`;
+                if(biliHref) html += `<a class="pv-btn" href="${biliHref}" target="_blank" rel="noopener">${secondLabel}</a>`;
+                html += `</div>`;
+            }
+            html += `</div>`;
+            previewInner.innerHTML = html;
+            previewModal.classList.add('show');
         })
     })
 
@@ -2627,32 +3233,65 @@
     document.getElementById('closeX').addEventListener('click',()=>{
         document.getElementById('dragBox').style.display = 'none';
     })
-    //右下角提示框拖拽
+    //右下角提示框拖拽（鼠标 + 手指都支持）
     const dragBox = document.getElementById('dragBox');
     const dragHeader = dragBox.querySelector('.drag-box-header');
     let isDragging = false, dragOffsetX = 0, dragOffsetY = 0;
-    dragHeader.addEventListener('mousedown', function(e){
-        if(e.target.classList.contains('close-x')) return;
-        isDragging = true;
+
+    function dragStart(clientX, clientY){
         const rect = dragBox.getBoundingClientRect();
         dragBox.style.left = rect.left + 'px';
         dragBox.style.top = rect.top + 'px';
         dragBox.style.right = 'auto';
         dragBox.style.bottom = 'auto';
-        dragOffsetX = e.clientX - rect.left;
-        dragOffsetY = e.clientY - rect.top;
-        e.preventDefault();
-    });
-    document.addEventListener('mousemove', function(e){
+        dragOffsetX = clientX - rect.left;
+        dragOffsetY = clientY - rect.top;
+        isDragging = true;
+    }
+    function dragMove(clientX, clientY){
         if(!isDragging) return;
-        let x = e.clientX - dragOffsetX;
-        let y = e.clientY - dragOffsetY;
-        x = Math.max(0, Math.min(x, window.innerWidth - dragBox.offsetWidth));
-        y = Math.max(0, Math.min(y, window.innerHeight - dragBox.offsetHeight));
+        const w = dragBox.offsetWidth, h = dragBox.offsetHeight;
+        let x = clientX - dragOffsetX;
+        let y = clientY - dragOffsetY;
+        x = Math.max(0, Math.min(x, window.innerWidth - w));
+        y = Math.max(0, Math.min(y, window.innerHeight - h));
         dragBox.style.left = x + 'px';
         dragBox.style.top = y + 'px';
+    }
+    function dragEnd(){ isDragging = false; }
+
+    let dragPointerId = null;
+    dragBox.addEventListener('pointerdown', function(e){
+        if(e.target.closest('.close-x')) return;
+        dragPointerId = e.pointerId;
+        if(dragBox.setPointerCapture){
+            try{ dragBox.setPointerCapture(e.pointerId); }catch(err){}
+        }
+        dragStart(e.clientX, e.clientY);
+        e.preventDefault();
     });
-    document.addEventListener('mouseup', function(){ isDragging = false; });
+    dragBox.addEventListener('pointermove', function(e){
+        if(e.pointerId !== dragPointerId) return;
+        dragMove(e.clientX, e.clientY);
+    });
+    dragBox.addEventListener('pointerup', function(){
+        dragPointerId = null;
+        dragEnd();
+    });
+    dragBox.addEventListener('pointercancel', function(){
+        dragPointerId = null;
+        dragEnd();
+    });
+    // 兜底：指针事件不可用时回退到鼠标事件
+    if(!window.PointerEvent){
+        dragBox.addEventListener('mousedown', function(e){
+            if(e.target.classList.contains('close-x')) return;
+            dragStart(e.clientX, e.clientY);
+            e.preventDefault();
+        });
+        document.addEventListener('mousemove', function(e){ dragMove(e.clientX, e.clientY); });
+        document.addEventListener('mouseup', dragEnd);
+    }
     //目录页搜索：按标题或描述关键词过滤
     const catalogSearch = document.getElementById('catalogSearch');
     if(catalogSearch){
@@ -2678,6 +3317,7 @@
     });
     //卡片背景图转为img标签（适配所有规格图片）
     const bilibiliSvg = '<svg class="bilibili-icon" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6.5" width="19" height="13.5" rx="3" stroke="currentColor" stroke-width="1.8" fill="rgba(255,255,255,0.2)"/><path d="M7.5 3.5L5.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16.5 3.5L18.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></svg>';
+    const purchaseSvg = '<svg class="purchase-icon" viewBox="0 0 24 24" fill="none"><path d="M6 8h12l-1.2 11.2a1.8 1.8 0 0 1-1.7 1.6H8.9a1.8 1.8 0 0 1-1.7-1.6L6 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="rgba(255,255,255,0.2)"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     document.querySelectorAll('.card-bg').forEach(bg=>{
         const m = bg.style.backgroundImage.match(/url\(['"]?(.+?)['"]?\)/);
         if(m){
@@ -2691,9 +3331,15 @@
     });
     //右下角b站文字替换为图标
     document.querySelectorAll('.card-bottom-link').forEach(link=>{
-        link.innerHTML = bilibiliSvg;
-        link.title = 'b站视频';
+        if(link.closest('#block5')){
+            link.innerHTML = purchaseSvg;
+            link.title = '购入地址';
+        } else {
+            link.innerHTML = bilibiliSvg;
+            link.title = 'b站视频';
+        }
     });
+
 
 })();
 </script>
