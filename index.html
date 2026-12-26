@@ -1635,6 +1635,16 @@
             max-width:var(--collection-max);
             margin:0 auto;
         }
+        .share-vault-controls{
+            position:relative;
+            z-index:2;
+            margin-bottom:16px;
+            overflow:hidden;
+            border-radius:20px;
+            background:rgba(255,255,255,.075);
+            border:1px solid rgba(255,255,255,.1);
+            backdrop-filter:blur(16px);
+        }
         .share-vault-toolbar{
             position:relative;
             z-index:1;
@@ -1642,12 +1652,11 @@
             align-items:center;
             justify-content:space-between;
             gap:20px;
-            margin-bottom:16px;
             padding:14px 16px;
-            border-radius:19px;
-            background:rgba(255,255,255,.075);
-            border:1px solid rgba(255,255,255,.1);
-            backdrop-filter:blur(16px);
+            border-radius:20px;
+            background:transparent;
+            border:0;
+            backdrop-filter:none;
         }
         .share-filter-list{
             display:flex;
@@ -1716,6 +1725,244 @@
             background:#d493bd;
             box-shadow:0 0 0 4px rgba(212,147,189,.12);
         }
+        .share-vault-toolbar-right{
+            display:flex;
+            align-items:center;
+            gap:12px;
+            flex:0 0 auto;
+        }
+        .share-directory-toggle{
+            min-height:36px;
+            padding:0 11px;
+            display:inline-flex;
+            align-items:center;
+            gap:7px;
+            border:1px solid rgba(255,255,255,.11);
+            border-radius:11px;
+            color:rgba(255,255,255,.68);
+            background:rgba(255,255,255,.055);
+            font:inherit;
+            font-size:10.5px;
+            font-weight:650;
+            cursor:pointer;
+            transition:color .2s,background .2s,border-color .2s;
+        }
+        .share-directory-toggle:hover,
+        .share-directory-toggle:focus-visible,
+        .share-directory-toggle.active{
+            color:#3c263b;
+            background:#f5e8f1;
+            border-color:#f0d8e9;
+            outline:none;
+        }
+        .share-directory-toggle svg{
+            width:15px;
+            height:15px;
+        }
+        .share-directory-chevron{
+            font-size:12px;
+            line-height:1;
+            transition:transform .2s;
+        }
+        .share-directory-toggle.active .share-directory-chevron{
+            transform:rotate(180deg);
+        }
+        .share-directory{
+            position:relative;
+            z-index:1;
+            display:none;
+            margin:0 12px 12px;
+            padding:16px;
+            border-radius:16px;
+            color:#fff;
+            background:
+                radial-gradient(circle at 100% 0,rgba(226,151,198,.13),transparent 32%),
+                rgba(22,13,27,.32);
+            border:1px solid rgba(255,255,255,.08);
+            box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+        }
+        .share-directory.is-open{
+            display:block;
+            animation:shareDirectoryDrop .22s ease;
+        }
+        @keyframes shareDirectoryDrop{
+            from{ opacity:0; transform:translateY(-6px); }
+            to{ opacity:1; transform:translateY(0); }
+        }
+        .share-directory-head{
+            display:flex;
+            align-items:flex-end;
+            justify-content:space-between;
+            gap:14px;
+        }
+        .share-directory-kicker{
+            color:#d39abe;
+            font-size:8px;
+            font-weight:750;
+            letter-spacing:1.7px;
+        }
+        .share-directory-title{
+            margin:4px 0 0;
+            color:#fff;
+            font-family:"Songti SC","Noto Serif SC","STSong",Georgia,serif;
+            font-size:19px;
+            line-height:1.25;
+        }
+        .share-directory-count{
+            color:rgba(255,255,255,.48);
+            font-size:10px;
+            white-space:nowrap;
+        }
+        .share-directory-search{
+            position:relative;
+            margin:12px 0 10px;
+        }
+        .share-directory-search > svg{
+            position:absolute;
+            left:13px;
+            top:50%;
+            width:15px;
+            height:15px;
+            transform:translateY(-50%);
+            color:rgba(255,255,255,.42);
+            pointer-events:none;
+        }
+        .share-directory-search input{
+            width:100%;
+            min-height:40px;
+            padding:0 42px 0 37px;
+            border:1px solid rgba(255,255,255,.12);
+            border-radius:12px;
+            color:#fff;
+            background:rgba(22,13,27,.32);
+            font:inherit;
+            font-size:11.5px;
+            outline:none;
+            transition:border-color .2s,box-shadow .2s,background .2s;
+        }
+        .share-directory-search input::placeholder{
+            color:rgba(255,255,255,.36);
+        }
+        .share-directory-search input:focus{
+            border-color:rgba(219,153,198,.55);
+            background:rgba(22,13,27,.5);
+            box-shadow:0 0 0 3px rgba(214,139,188,.1);
+        }
+        .share-directory-clear{
+            position:absolute;
+            right:8px;
+            top:50%;
+            width:28px;
+            height:28px;
+            display:none;
+            align-items:center;
+            justify-content:center;
+            transform:translateY(-50%);
+            border:0;
+            border-radius:8px;
+            color:rgba(255,255,255,.64);
+            background:rgba(255,255,255,.09);
+            font-size:15px;
+            cursor:pointer;
+        }
+        .share-directory-clear.show{
+            display:flex;
+        }
+        .share-directory-clear:hover{
+            color:#fff;
+            background:rgba(255,255,255,.16);
+        }
+        .share-directory-list{
+            display:grid;
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:7px;
+            max-height:198px;
+            padding-right:4px;
+            overflow-y:auto;
+            overscroll-behavior:contain;
+            scrollbar-width:thin;
+            scrollbar-color:rgba(205,143,188,.48) rgba(255,255,255,.05);
+        }
+        .share-directory-item{
+            min-width:0;
+            display:grid;
+            grid-template-columns:27px minmax(0,1fr) auto;
+            align-items:center;
+            gap:9px;
+            padding:9px 10px;
+            border-radius:11px;
+            color:#fff;
+            background:rgba(255,255,255,.055);
+            border:1px solid rgba(255,255,255,.07);
+            font:inherit;
+            text-align:left;
+            cursor:pointer;
+            transition:background .2s,border-color .2s,transform .2s;
+        }
+        .share-directory-item:hover,
+        .share-directory-item:focus-visible{
+            outline:none;
+            transform:translateY(-1px);
+            background:rgba(255,255,255,.11);
+            border-color:rgba(231,176,214,.22);
+        }
+        .share-directory-item.is-hidden{
+            display:none;
+        }
+        .share-directory-index{
+            width:27px;
+            height:27px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:8px;
+            color:#e7b8d7;
+            background:rgba(255,255,255,.08);
+            font-size:9px;
+            font-variant-numeric:tabular-nums;
+        }
+        .share-directory-main{
+            min-width:0;
+        }
+        .share-directory-name{
+            display:block;
+            overflow:hidden;
+            color:rgba(255,255,255,.9);
+            font-size:11px;
+            font-weight:600;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+        }
+        .share-directory-category{
+            display:block;
+            margin-top:3px;
+            color:rgba(255,255,255,.4);
+            font-size:8.5px;
+        }
+        .share-directory-arrow{
+            color:rgba(255,255,255,.34);
+            font-size:12px;
+        }
+        .share-directory-empty{
+            display:none;
+            padding:18px 12px;
+            color:rgba(255,255,255,.46);
+            text-align:center;
+            font-size:10.5px;
+            background:rgba(255,255,255,.035);
+            border:1px dashed rgba(255,255,255,.1);
+            border-radius:11px;
+        }
+        .share-directory-empty.show{
+            display:block;
+        }
+        @keyframes shareTargetFlash{
+            0%,100%{ box-shadow:0 16px 38px rgba(20,10,23,.17); }
+            35%,70%{ box-shadow:0 0 0 4px rgba(226,160,203,.34),0 24px 52px rgba(20,10,23,.27); }
+        }
+        .share-link-card.share-target-flash{
+            animation:shareTargetFlash 1.45s ease;
+        }
         .share-link-grid{
             display:grid;
             grid-template-columns:repeat(3,minmax(0,1fr));
@@ -1743,6 +1990,14 @@
             --share-accent:#9f76b7;
             --share-accent-rgb:159,118,183;
         }
+        .share-link-card[data-share-category="adult"]{
+            --share-accent:#744463;
+            --share-accent-rgb:116,68,99;
+        }
+        .share-link-card[data-share-category="audio"]{
+            --share-accent:#a87461;
+            --share-accent-rgb:168,116,97;
+        }
         .share-link-card:hover{
             transform:translateY(-4px);
             border-color:rgba(255,255,255,.98);
@@ -1767,6 +2022,7 @@
             margin-bottom:25px;
         }
         .share-link-icon{
+            position:relative;
             width:43px;
             height:43px;
             display:flex;
@@ -1780,6 +2036,39 @@
         .share-link-icon svg{
             width:20px;
             height:20px;
+        }
+        .share-link-card[data-share-category="adult"] .share-link-icon svg{
+            width:23px;
+            height:23px;
+        }
+        .adult-icon-badge,
+        .audio-icon-badge{
+            position:absolute;
+            right:-5px;
+            bottom:-5px;
+            min-width:23px;
+            height:16px;
+            padding:0 4px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border:1.5px solid #fff;
+            border-radius:6px;
+            color:#fff;
+            background:#df88b8;
+            box-shadow:0 3px 8px rgba(78,37,68,.24);
+            font-family:Arial,sans-serif;
+            font-size:7.5px;
+            font-weight:800;
+            line-height:1;
+            letter-spacing:0;
+        }
+        .audio-icon-badge{
+            background:#e76ca7;
+        }
+        .share-link-card[data-share-category="audio"] .share-link-icon svg{
+            width:24px;
+            height:24px;
         }
         .share-link-type{
             padding:6px 9px;
@@ -2895,6 +3184,10 @@
             .collection-side{ gap:5px; }
             .collection-number{ font-size:42px; }
             .collection-badge{ padding:5px 8px; font-size:8px; }
+            .share-vault-controls{
+                margin-bottom:14px;
+                border-radius:16px;
+            }
             .share-vault-toolbar{
                 display:block;
                 padding:12px;
@@ -2923,6 +3216,46 @@
                 padding-left:3px;
                 font-size:9.5px;
                 white-space:normal;
+            }
+            .share-vault-toolbar-right{
+                justify-content:space-between;
+                margin-top:10px;
+                gap:8px;
+            }
+            .share-vault-toolbar-right .share-vault-meta{
+                margin-top:0;
+            }
+            .share-directory-toggle{
+                min-height:32px;
+                padding:0 9px;
+                font-size:9.5px;
+            }
+            .share-directory{
+                margin:0 10px 10px;
+                padding:13px;
+                border-radius:14px;
+            }
+            .share-directory-title{
+                font-size:17px;
+            }
+            .share-directory-count{
+                font-size:9px;
+            }
+            .share-directory-search{
+                margin:10px 0 8px;
+            }
+            .share-directory-search input{
+                min-height:39px;
+                font-size:11px;
+            }
+            .share-directory-list{
+                grid-template-columns:1fr;
+                max-height:216px;
+                gap:6px;
+                padding-right:2px;
+            }
+            .share-directory-item{
+                padding:8px 9px;
             }
             .share-link-grid{
                 grid-template-columns:1fr;
@@ -5086,21 +5419,46 @@
                 <div class="collection-copy">
                     <div class="collection-kicker">SHARE VAULT · PRIVATE LINKS</div>
                     <h2 class="collection-title">私享分享库</h2>
-                    <p class="collection-desc">分享些个人喜好的动画之类的，游戏那些网上找不到的我可能会分享下。懒得介绍，直接放个介绍的链接，在打开链接上面那个网站，点击去看详细。</p>
+                    <p class="collection-desc">分享些个人喜好的各种。懒得介绍，可以自己去搜下。默认为bl，不是的会标注。音频大部分都是买的带中文的，有中文字幕，可以下个识别字幕的软件。</p>
                 </div>
                 <div class="collection-side"><span class="collection-number">05</span><span class="collection-badge">SHARE</span></div>
             </header>
             <section class="share-vault" aria-labelledby="shareVaultTitle">
                 <h2 id="shareVaultTitle" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">分享链接列表</h2>
-                <div class="share-vault-toolbar">
-                    <div class="share-filter-list" id="shareFilterList" role="group" aria-label="筛选分享链接"></div>
-                    <div class="share-vault-meta" id="shareVaultMeta" aria-live="polite">当前显示 6 个链接</div>
+                <div class="share-vault-controls">
+                    <div class="share-vault-toolbar">
+                        <div class="share-filter-list" id="shareFilterList" role="group" aria-label="筛选分享链接"></div>
+                        <div class="share-vault-toolbar-right">
+                            <div class="share-vault-meta" id="shareVaultMeta" aria-live="polite">当前显示 6 个链接</div>
+                            <button class="share-directory-toggle" id="shareDirectoryToggle" type="button" aria-expanded="false" aria-controls="shareDirectory">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"></path><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg>
+                                <span id="shareDirectoryToggleText">分享目录</span>
+                                <span class="share-directory-chevron" aria-hidden="true">⌄</span>
+                            </button>
+                        </div>
+                    </div>
+                    <section class="share-directory" id="shareDirectory" aria-labelledby="shareDirectoryTitle" aria-hidden="true">
+                        <div class="share-directory-head">
+                            <div>
+                                <div class="share-directory-kicker">SHARE INDEX</div>
+                                <h3 class="share-directory-title" id="shareDirectoryTitle">分享目录</h3>
+                            </div>
+                            <span class="share-directory-count" id="shareDirectoryCount" aria-live="polite">共 0 项</span>
+                        </div>
+                        <div class="share-directory-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+                            <input type="search" id="shareDirectorySearch" placeholder="搜索标题或分类" autocomplete="off" aria-label="搜索分享目录">
+                            <button class="share-directory-clear" id="shareDirectoryClear" type="button" aria-label="清除目录搜索">×</button>
+                        </div>
+                        <div class="share-directory-list" id="shareDirectoryList" aria-label="分享目录条目"></div>
+                        <div class="share-directory-empty" id="shareDirectoryEmpty">没有找到相关分享，换个关键词试试。</div>
+                    </section>
                 </div>
                 <div class="share-link-grid" id="shareLinkGrid">
-                    <article class="share-link-card" data-share-category="animation">
+                    <article class="share-link-card" data-share-category="adult">
                         <div class="share-link-head">
                             <div class="share-link-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="11" rx="2.5"></rect><path d="m7.4 9.1 4.2 2.4-4.2 2.4V9.1Z" fill="currentColor" stroke="none"></path><path d="M18.5 3.5v3M17 5h3M20 11.5v2M19 12.5h2M14.5 20v2M13.5 21h2"></path></svg>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 7.5 7 4.5-7 4.5V7.5Z" fill="currentColor" stroke="none"></path><rect x="13.5" y="14.5" width="7" height="5.5" rx="2" fill="currentColor" opacity=".18" stroke="none"></rect><text x="14.2" y="18.5" fill="currentColor" stroke="none" font-family="Arial,sans-serif" font-size="4.6" font-weight="700">18+</text></svg>
                             </div>
                         </div>
                         <h3>paradise本篇动画</h3>
@@ -5225,10 +5583,10 @@
                             </button>
                         </div>
                     </article>
-                     <article class="share-link-card" data-share-category="animation">
+                     <article class="share-link-card" data-share-category="adult">
                         <div class="share-link-head">
                             <div class="share-link-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 8h10a5 5 0 0 1 4.7 6.7l-.9 2.6a2.4 2.4 0 0 1-4.1.8L14.5 16h-5l-2.2 2.1a2.4 2.4 0 0 1-4.1-.8l-.9-2.6A5 5 0 0 1 7 8Z"></path><path d="M8 11v4M6 13h4M16 12h.01M18.5 14h.01"></path></svg>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 7.5 7 4.5-7 4.5V7.5Z" fill="currentColor" stroke="none"></path><rect x="13.5" y="14.5" width="7" height="5.5" rx="2" fill="currentColor" opacity=".18" stroke="none"></rect><text x="14.2" y="18.5" fill="currentColor" stroke="none" font-family="Arial,sans-serif" font-size="4.6" font-weight="700">18+</text></svg>
                             </div>
                         </div>
                         <h3>小鸡〇观察日记</h3>
@@ -5241,10 +5599,10 @@
                             </button>
                         </div>
                     </article>
-                     <article class="share-link-card" data-share-category="animation">
+                     <article class="share-link-card" data-share-category="adult">
                         <div class="share-link-head">
                             <div class="share-link-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 8h10a5 5 0 0 1 4.7 6.7l-.9 2.6a2.4 2.4 0 0 1-4.1.8L14.5 16h-5l-2.2 2.1a2.4 2.4 0 0 1-4.1-.8l-.9-2.6A5 5 0 0 1 7 8Z"></path><path d="M8 11v4M6 13h4M16 12h.01M18.5 14h.01"></path></svg>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 7.5 7 4.5-7 4.5V7.5Z" fill="currentColor" stroke="none"></path><rect x="13.5" y="14.5" width="7" height="5.5" rx="2" fill="currentColor" opacity=".18" stroke="none"></rect><text x="14.2" y="18.5" fill="currentColor" stroke="none" font-family="Arial,sans-serif" font-size="4.6" font-weight="700">18+</text></svg>
                             </div>
                         </div>
                         <h3>裏垢男子!!えろGIFアニメ集</h3>
@@ -5257,10 +5615,10 @@
                             </button>
                         </div>
                     </article>
-                    <article class="share-link-card" data-share-category="animation">
+                    <article class="share-link-card" data-share-category="adult">
                         <div class="share-link-head">
                             <div class="share-link-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 8h10a5 5 0 0 1 4.7 6.7l-.9 2.6a2.4 2.4 0 0 1-4.1.8L14.5 16h-5l-2.2 2.1a2.4 2.4 0 0 1-4.1-.8l-.9-2.6A5 5 0 0 1 7 8Z"></path><path d="M8 11v4M6 13h4M16 12h.01M18.5 14h.01"></path></svg>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 7.5 7 4.5-7 4.5V7.5Z" fill="currentColor" stroke="none"></path><rect x="13.5" y="14.5" width="7" height="5.5" rx="2" fill="currentColor" opacity=".18" stroke="none"></rect><text x="14.2" y="18.5" fill="currentColor" stroke="none" font-family="Arial,sans-serif" font-size="4.6" font-weight="700">18+</text></svg>
                             </div>
                         </div>
                         <h3>先輩…俺とキス…してみません？</h3>
@@ -5268,6 +5626,102 @@
                         <div class="share-link-actions">
                             <a class="share-open-btn" href="https://share.feijipan.com/s/RChh4EA2?code=2237" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>
                             <button class="share-copy-btn" type="button" data-share-copy data-share-url="https://share.feijipan.com/s/RChh4EA2?code=2237" aria-label="复制链接">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                                复制
+                            </button>
+                        </div>
+                    </article>
+                    <article class="share-link-card" data-share-category="audio">
+                        <div class="share-link-head">
+                            <div class="share-link-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"></path><rect x="2.5" y="12.5" width="4.5" height="7" rx="2.2"></rect><rect x="17" y="12.5" width="4.5" height="7" rx="2.2"></rect><path d="M10 13v4M12 11v7M14 13v4"></path></svg><span class="audio-icon-badge">18+</span>
+                            </div>
+                        </div>
+                        <h3>今晚让我留宿吧!～大河的一宿一啪法～</h3>
+                        <p>被女友甩后，在公园遇见身无分文的青年，于是带回家过夜。。。</p>
+                        <div class="share-link-actions">
+                            <a class="share-open-btn" href="https://share.feijipan.com/s/AXhJEYOZ?code=2237" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>
+                            <button class="share-copy-btn" type="button" data-share-copy data-share-url="https://share.feijipan.com/s/AXhJEYOZ?code=2237" aria-label="复制链接">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                                复制
+                            </button>
+                        </div>
+                    </article>
+                    <article class="share-link-card" data-share-category="audio">
+                        <div class="share-link-head">
+                            <div class="share-link-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"></path><rect x="2.5" y="12.5" width="4.5" height="7" rx="2.2"></rect><rect x="17" y="12.5" width="4.5" height="7" rx="2.2"></rect><path d="M10 13v4M12 11v7M14 13v4"></path></svg><span class="audio-icon-badge">18+</span>
+                            </div>
+                        </div>
+                        <h3>突发！处男毕业故事</h3>
+                        <p>在曾经暗恋的学长家喝酒，前辈睡着了，于是。。。</p>
+                        <div class="share-link-actions">
+                            <a class="share-open-btn" href="https://share.feijipan.com/s/puhJGmqv?code=1910" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>
+                            <button class="share-copy-btn" type="button" data-share-copy data-share-url="https://share.feijipan.com/s/puhJGmqv?code=1910" aria-label="复制链接">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                                复制
+                            </button>
+                        </div>
+                    </article>
+                    <article class="share-link-card" data-share-category="audio">
+                        <div class="share-link-head">
+                            <div class="share-link-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"></path><rect x="2.5" y="12.5" width="4.5" height="7" rx="2.2"></rect><rect x="17" y="12.5" width="4.5" height="7" rx="2.2"></rect><path d="M10 13v4M12 11v7M14 13v4"></path></svg><span class="audio-icon-badge">18+</span>
+                            </div>
+                        </div>
+                        <h3>慎太郎的第一次～飞机杯篇～</h3>
+                        <p>如标题，会有和哥哥的互动，但没有发展超。满怀期待的去看，发现根本没有下一部qaq。想看骨科了。</p>
+                        <div class="share-link-actions">
+                            <a class="share-open-btn" href="https://share.feijipan.com/s/qYhJGKxF?code=1910" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>
+                            <button class="share-copy-btn" type="button" data-share-copy data-share-url="https://share.feijipan.com/s/qYhJGKxF?code=1910" aria-label="复制链接">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                                复制
+                            </button>
+                        </div>
+                    </article>
+                    <article class="share-link-card" data-share-category="adult">
+                        <div class="share-link-head">
+                            <div class="share-link-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"></path><rect x="2.5" y="12.5" width="4.5" height="7" rx="2.2"></rect><rect x="17" y="12.5" width="4.5" height="7" rx="2.2"></rect><path d="M10 13v4M12 11v7M14 13v4"></path></svg><span class="audio-icon-badge">18+</span>
+                            </div>
+                        </div>
+                        <h3>堅物な剣道部主将が痴漢に開発されてプライド破壊メスイキ～真面目ぶっててごめんなさいっ～</h3>
+                        <p>坚硬的剑道部队长被痴汉开发，骄傲被破坏的母体高潮～装得很认真的，抱歉～好长的名字，如这名字，在电车上嗯。没有字幕和翻译。我投给ai说包含未成年不给我做。</p>
+                        <div class="share-link-actions">
+                            <a class="share-open-btn" href="https://share.feijipan.com/s/oBhJHxFx?code=2237" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>
+                            <button class="share-copy-btn" type="button" data-share-copy data-share-url="https://share.feijipan.com/s/oBhJHxFx?code=2237" aria-label="复制链接">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                                复制
+                            </button>
+                        </div>
+                    </article>
+                    <article class="share-link-card" data-share-category="audio">
+                        <div class="share-link-head">
+                            <div class="share-link-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"></path><rect x="2.5" y="12.5" width="4.5" height="7" rx="2.2"></rect><rect x="17" y="12.5" width="4.5" height="7" rx="2.2"></rect><path d="M10 13v4M12 11v7M14 13v4"></path></svg><span class="audio-icon-badge">18+</span>
+                            </div>
+                        </div>
+                        <h3>妙不可言飘飘欲仙的愉快SEX</h3>
+                        <p>3P,反正很夯，原是漫画</p>
+                        <div class="share-link-actions">
+                            <a class="share-open-btn" href="https://share.feijipan.com/s/WNhJ0eGi?code=1910" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>
+                            <button class="share-copy-btn" type="button" data-share-copy data-share-url="https://share.feijipan.com/s/WNhJ0eGi?code=1910" aria-label="复制链接">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                                复制
+                            </button>
+                        </div>
+                    </article>
+                    <article class="share-link-card" data-share-category="audio">
+                        <div class="share-link-head">
+                            <div class="share-link-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"></path><rect x="2.5" y="12.5" width="4.5" height="7" rx="2.2"></rect><rect x="17" y="12.5" width="4.5" height="7" rx="2.2"></rect><path d="M10 13v4M12 11v7M14 13v4"></path></svg><span class="audio-icon-badge">18+</span>
+                            </div>
+                        </div>
+                        <h3>上班族爱情宾馆男生会出差地爱情宾馆之旅～商务宾馆紧贴细语H＆爱情宾馆大胆无套H～</h3>
+                        <p>原是漫画</p>
+                        <div class="share-link-actions">
+                            <a class="share-open-btn" href="https://share.feijipan.com/s/3mhJ0qpg?code=1910" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>
+                            <button class="share-copy-btn" type="button" data-share-copy data-share-url="https://share.feijipan.com/s/3mhJ0qpg?code=1910" aria-label="复制链接">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
                                 复制
                             </button>
@@ -5441,6 +5895,16 @@
             cardLabel: "动画片段",
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="11" rx="2.5"></rect><path d="m7.4 9.1 4.2 2.4-4.2 2.4V9.1Z" fill="currentColor" stroke="none"></path><path d="M18.5 3.5v3M17 5h3M20 11.5v2M19 12.5h2M14.5 20v2M13.5 21h2"></path></svg>'
         },
+        adult: {
+            filterLabel: "特殊视频",
+            cardLabel: "特殊视频",
+            icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.8 18 12 7.5 18.2V5.8Z" fill="currentColor" stroke="none"></path></svg><span class="adult-icon-badge">18+</span>'
+        },
+        audio: {
+            filterLabel: "音声",
+            cardLabel: "音声",
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"></path><rect x="2.5" y="12.5" width="4.5" height="7" rx="2.2"></rect><rect x="17" y="12.5" width="4.5" height="7" rx="2.2"></rect><path d="M10 13v4M12 11v7M14 13v4"></path></svg><span class="audio-icon-badge">18+</span>'
+        },
         game: {
             filterLabel: "游戏",
             cardLabel: "游戏分享",
@@ -5477,6 +5941,14 @@
     const shareVaultMeta = document.getElementById("shareVaultMeta");
     const shareVaultEmpty = document.getElementById("shareVaultEmpty");
     const shareVaultNotice = document.getElementById("shareVaultNotice");
+    const shareDirectory = document.getElementById("shareDirectory");
+    const shareDirectoryToggle = document.getElementById("shareDirectoryToggle");
+    const shareDirectoryToggleText = document.getElementById("shareDirectoryToggleText");
+    const shareDirectoryList = document.getElementById("shareDirectoryList");
+    const shareDirectorySearch = document.getElementById("shareDirectorySearch");
+    const shareDirectoryClear = document.getElementById("shareDirectoryClear");
+    const shareDirectoryEmpty = document.getElementById("shareDirectoryEmpty");
+    const shareDirectoryCount = document.getElementById("shareDirectoryCount");
     let activeShareFilter = "all";
     let shareNoticeTimer = null;
 
@@ -5523,6 +5995,7 @@
         });
         if(shareVaultMeta) shareVaultMeta.textContent = `当前显示 ${visible} 个链接`;
         if(shareVaultEmpty) shareVaultEmpty.classList.toggle("show", visible === 0);
+        filterShareDirectory();
     }
     function buildShareFilters(){
         const usedCategories = new Set(shareCards.map(card=>card.dataset.shareCategory));
@@ -5553,6 +6026,99 @@
             activeShareFilter = "all";
         }
         applyShareFilter(activeShareFilter);
+    }
+    function setShareDirectoryOpen(open, focusSearch = false){
+        if(!shareDirectory || !shareDirectoryToggle) return;
+        shareDirectory.classList.toggle("is-open", open);
+        shareDirectoryToggle.classList.toggle("active", open);
+        shareDirectoryToggle.setAttribute("aria-expanded", String(open));
+        shareDirectory.setAttribute("aria-hidden", String(!open));
+        if(shareDirectoryToggleText){
+            shareDirectoryToggleText.textContent = open ? "收起目录" : "分享目录";
+        }
+        if(open && focusSearch && shareDirectorySearch){
+            requestAnimationFrame(()=>shareDirectorySearch.focus());
+        }
+    }
+    function filterShareDirectory(){
+        if(!shareDirectoryList || !shareDirectorySearch) return;
+        const query = shareDirectorySearch.value.trim().toLocaleLowerCase();
+        const categoryCards = activeShareFilter === "all"
+            ? shareCards
+            : shareCards.filter(card=>card.dataset.shareCategory === activeShareFilter);
+        const activeLabel = activeShareFilter === "all"
+            ? "全部"
+            : getShareCategoryMeta(activeShareFilter).filterLabel;
+        let visible = 0;
+        shareDirectoryList.querySelectorAll(".share-directory-item").forEach(item=>{
+            const matchesCategory = activeShareFilter === "all" || item.dataset.category === activeShareFilter;
+            const matchesQuery = !query || item.dataset.search.includes(query);
+            const matches = matchesCategory && matchesQuery;
+            item.classList.toggle("is-hidden", !matches);
+            if(matches) visible++;
+        });
+        if(shareDirectoryClear) shareDirectoryClear.classList.toggle("show", query.length > 0);
+        if(shareDirectoryEmpty) shareDirectoryEmpty.classList.toggle("show", visible === 0);
+        if(shareDirectoryCount){
+            shareDirectoryCount.textContent = query
+                ? `找到 ${visible} / ${categoryCards.length} 项`
+                : activeShareFilter === "all"
+                    ? `共 ${categoryCards.length} 项`
+                    : `${activeLabel} · ${categoryCards.length} 项`;
+        }
+    }
+    function buildShareDirectory(){
+        if(!shareDirectoryList) return;
+        const fragment = document.createDocumentFragment();
+        shareCards.forEach((card, index)=>{
+            if(!card.id) card.id = `share-card-${index + 1}`;
+            const title = card.querySelector("h3")?.textContent.trim() || `分享 ${index + 1}`;
+            const meta = getShareCategoryMeta(card.dataset.shareCategory);
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "share-directory-item";
+            button.dataset.category = card.dataset.shareCategory;
+            button.dataset.search = `${title} ${meta.filterLabel} ${meta.cardLabel}`.toLocaleLowerCase();
+            button.setAttribute("aria-label", `定位到${title}，分类：${meta.filterLabel}`);
+
+            const number = document.createElement("span");
+            number.className = "share-directory-index";
+            number.textContent = String(index + 1).padStart(2,"0");
+
+            const main = document.createElement("span");
+            main.className = "share-directory-main";
+            const name = document.createElement("span");
+            name.className = "share-directory-name";
+            name.textContent = title;
+            const category = document.createElement("span");
+            category.className = "share-directory-category";
+            category.textContent = meta.filterLabel;
+            main.append(name, category);
+
+            const arrow = document.createElement("span");
+            arrow.className = "share-directory-arrow";
+            arrow.textContent = "↗";
+            arrow.setAttribute("aria-hidden","true");
+            button.append(number, main, arrow);
+            button.addEventListener("click", ()=>{
+                setShareDirectoryOpen(false);
+                requestAnimationFrame(()=>requestAnimationFrame(()=>{
+                    const container = document.querySelector(".page-container");
+                    if(!container) return;
+                    const cardTop = card.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+                    const targetTop = Math.max(0, cardTop - Math.max(18, (container.clientHeight - card.offsetHeight) / 2));
+                    container.scrollTo({top:targetTop, behavior:"smooth"});
+                    card.classList.remove("share-target-flash");
+                    void card.offsetWidth;
+                    card.classList.add("share-target-flash");
+                    window.setTimeout(()=>card.classList.remove("share-target-flash"), 1600);
+                }));
+            });
+            fragment.appendChild(button);
+        });
+        shareDirectoryList.replaceChildren(fragment);
+        filterShareDirectory();
     }
     function showShareNotice(message){
         if(!shareVaultNotice) return;
@@ -5593,9 +6159,43 @@
             }
         });
     });
+    if(shareDirectoryToggle){
+        shareDirectoryToggle.addEventListener("click", ()=>{
+            const willOpen = shareDirectoryToggle.getAttribute("aria-expanded") !== "true";
+            setShareDirectoryOpen(willOpen, willOpen);
+        });
+    }
+    document.addEventListener("click", event=>{
+        if(!shareDirectory || !shareDirectoryToggle) return;
+        if(shareDirectoryToggle.getAttribute("aria-expanded") !== "true") return;
+        if(shareDirectory.contains(event.target) || shareDirectoryToggle.contains(event.target)) return;
+        if(event.target.closest(".share-vault-toolbar")) return;
+        setShareDirectoryOpen(false);
+    });
+    if(shareDirectorySearch){
+        shareDirectorySearch.addEventListener("input", filterShareDirectory);
+        shareDirectorySearch.addEventListener("keydown", event=>{
+            if(event.key === "Escape" && shareDirectorySearch.value){
+                shareDirectorySearch.value = "";
+                filterShareDirectory();
+            }else if(event.key === "Escape"){
+                setShareDirectoryOpen(false);
+                shareDirectoryToggle?.focus();
+            }
+        });
+    }
+    if(shareDirectoryClear){
+        shareDirectoryClear.addEventListener("click", ()=>{
+            shareDirectorySearch.value = "";
+            filterShareDirectory();
+            shareDirectorySearch.focus();
+        });
+    }
     if(shareFilterList && shareCards.length){
         renderShareCardMetadata();
         buildShareFilters();
+        buildShareDirectory();
+        setShareDirectoryOpen(false);
     }
 
     //侧边栏收缩展开
